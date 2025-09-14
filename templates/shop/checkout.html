@@ -1,0 +1,280 @@
+{% extends "shop/base_shop.html" %}
+
+{% block title %}Checkout - E-Commerce{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-page h5 {
+        font-weight: 600;
+    }
+    .step-header {
+        display:flex;
+        align-items:center;
+        margin-bottom:1rem;
+    }
+    .step-number {
+        width:32px;height:32px;border-radius:50%;
+        background:var(--primary);
+        color:#fff;display:flex;align-items:center;justify-content:center;
+        font-weight:600;margin-right:0.75rem;
+    }
+    .summary-card {
+        background:#f8f9fa;
+    }
+    .summary-card .card-body{padding:1.25rem;}
+    @media (min-width:992px){
+        .summary-card{position:sticky;top:1rem;}
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container checkout-page">
+  <div class="row g-4">
+    <!-- Main column -->
+    <div class="col-lg-7">
+      <form id="checkout-form" method="post" class="bg-white p-4 rounded shadow-sm">
+        {% csrf_token %}
+        <!-- Step 1 Contact -->
+        <div class="mb-4">
+          <div class="step-header">
+            <span class="step-number">1</span><h5 class="mb-0">Contact Information</h5>
+          </div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Email / Phone</label>
+              <input type="text" name="contact" class="form-control" required>
+            </div>
+          </div>
+        </div>
+        <hr>
+        <!-- Step 2 Shipping -->
+        <div class="mb-4">
+          <div class="step-header">
+            <span class="step-number">2</span><h5 class="mb-0">Shipping Address</h5>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name</label>
+              <input type="text" class="form-control" name="first_name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name</label>
+              <input type="text" class="form-control" name="last_name" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-control" name="address" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <input type="text" class="form-control" name="city" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">ZIP</label>
+              <input type="text" class="form-control" name="zip" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Country</label>
+              <input type="text" class="form-control" name="country" required>
+            </div>
+          </div>
+        </div>
+        <hr>
+        <!-- Step 3 Payment -->
+        <div class="mb-4">
+          <div class="step-header">
+            <span class="step-number">3</span><h5 class="mb-0">Payment</h5>
+          </div>
+          <div class="mb-3">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="payment_method" id="credit_card" value="credit_card" checked>
+              <label class="form-check-label" for="credit_card"><i class="fas fa-credit-card me-2"></i>Credit / Debit Card</label>
+            </div>
+            <div id="credit_card-fields" class="payment-method-fields">
+              <div class="row g-3 mt-2">
+                <div class="col-12">
+                  <label class="form-label">Card Number</label>
+                  <input type="text" class="form-control card-field" placeholder="1234 5678 9012 3456" data-required-for="visa">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Expiration</label>
+                  <input type="text" class="form-control card-field" placeholder="MM/YY" data-required-for="visa">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">CVC</label>
+                  <input type="text" class="form-control card-field" placeholder="•••" data-required-for="visa">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="payment_method" id="paypal" value="paypal">
+              <label class="form-check-label" for="paypal"><i class="fab fa-paypal me-2"></i>PayPal</label>
+            </div>
+            <div id="paypal-fields" class="payment-method-fields d-none">
+              <div class="row g-3 mt-2">
+                <div class="col-12">
+                  <label class="form-label">PayPal Email</label>
+                  <input type="email" class="form-control paypal-field" placeholder="your@email.com" data-required-for="paypal">
+                </div>
+                <div class="col-12">
+                  <div class="alert alert-info mb-0">
+                    <i class="fas fa-lock me-2"></i>Secure payment via PayPal
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod">
+              <label class="form-check-label" for="cod"><i class="fas fa-money-bill-wave me-2"></i>Cash on Delivery</label>
+            </div>
+            <div id="cod-fields" class="payment-method-fields d-none">
+              <div class="alert alert-warning mt-2 mb-0">
+                <i class="fas fa-info-circle me-2"></i>No payment needed now. Pay with cash when your order arrives.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="d-grid">
+          <button class="btn btn-primary btn-lg" type="submit">Complete Order</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Summary column -->
+    <div class="col-lg-5">
+      <div class="card summary-card shadow-sm">
+        <div class="card-body">
+          <h5 class="mb-3">Order Summary</h5>
+          <ul class="list-group list-group-flush mb-3">
+            {% for item in cart.items.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-start px-0">
+              <div class="me-auto">
+                <div>{{ item.product.name }}</div>
+                <small class="text-muted">Qty: {{ item.quantity }}</small>
+              </div>
+              <span>${{ item.total_price }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>${{ cart.total_price }}</span></div>
+          <div class="d-flex justify-content-between mb-2"><span>Shipping</span><span>Free</span></div>
+          <hr>
+          <div class="d-flex justify-content-between fw-bold mb-3"><span>Total</span><span>${{ cart.total_price }}</span></div>
+          <p class="text-muted small mb-0"><i class="fas fa-lock me-1"></i> Secure checkout with SSL</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('checkout-form');
+  const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+  
+  // Show/hide payment fields based on selection
+  function togglePaymentFields() {
+    // Hide all fields first
+    document.querySelectorAll('.payment-method-fields').forEach(el => {
+      el.classList.add('d-none');
+    });
+    
+    // Show selected payment method fields
+    const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+    if (selectedMethod) {
+      const fieldsId = selectedMethod.id + '-fields';
+      const fieldsEl = document.getElementById(fieldsId);
+      if (fieldsEl) {
+        fieldsEl.classList.remove('d-none');
+      }
+    }
+  }
+  
+  // Handle form submission
+  form.addEventListener('submit', function(e) {
+    const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+    if (!selectedMethod) {
+      e.preventDefault();
+      toastr.error('Please select a payment method');
+      return false;
+    }
+    
+    // Only validate fields for the selected payment method
+    if (selectedMethod.value === 'credit_card') {
+      const cardNumber = document.querySelector('input[placeholder="1234 5678 9012 3456"]');
+      const expiry = document.querySelector('input[placeholder="MM/YY"]');
+      const cvc = document.querySelector('input[placeholder="•••"]');
+      
+      if (!cardNumber.value.trim() || !expiry.value.trim() || !cvc.value.trim()) {
+        e.preventDefault();
+        toastr.error('Please fill in all card details');
+        return false;
+      }
+      
+      // Simple card validation
+      if (!/^\d{4} \d{4} \d{4} \d{4}$/.test(cardNumber.value.trim())) {
+        e.preventDefault();
+        toastr.error('Please enter a valid 16-digit card number');
+        cardNumber.focus();
+        return false;
+      }
+      
+      if (!/^\d{2}\/\d{2}$/.test(expiry.value.trim())) {
+        e.preventDefault();
+        toastr.error('Please enter a valid expiry date (MM/YY)');
+        expiry.focus();
+        return false;
+      }
+      
+      if (!/^\d{3,4}$/.test(cvc.value.trim())) {
+        e.preventDefault();
+        toastr.error('Please enter a valid CVC (3 or 4 digits)');
+        cvc.focus();
+        return false;
+      }
+    } else if (selectedMethod.value === 'paypal') {
+      const paypalField = document.querySelector('.paypal-field');
+      if (!paypalField.value.trim()) {
+        e.preventDefault();
+        toastr.error('Please enter your PayPal email');
+        paypalField.focus();
+        return false;
+      }
+      
+      // Simple email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(paypalField.value.trim())) {
+        e.preventDefault();
+        toastr.error('Please enter a valid email address');
+        paypalField.focus();
+        return false;
+      }
+    }
+    
+    // Show loading state
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+    
+    return true;
+  });
+  
+  // Initial setup
+  togglePaymentFields();
+  
+  // Toggle on change
+  paymentMethods.forEach(method => {
+    method.addEventListener('change', togglePaymentFields);
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,333 @@
+{% extends "shop/base_shop.html" %}
+{% load static %}
+
+{% block title %}Shopping Cart - ShopCart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-table {
+        background: #fff;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--box-shadow);
+    }
+    
+    .cart-table thead th {
+        background-color: var(--primary-light);
+        color: var(--secondary);
+        font-weight: 600;
+        padding: 15px 20px;
+        border-bottom: none;
+    }
+    
+    .cart-table tbody td {
+        padding: 20px;
+        vertical-align: middle;
+        border-color: #eee;
+    }
+    
+    .product-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .product-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 15px;
+    }
+    
+    .product-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--dark);
+    }
+    
+    .product-price {
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .quantity-input {
+        width: 70px;
+        text-align: center;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        padding: 5px;
+    }
+    
+    .cart-summary {
+        background: #fff;
+        border-radius: var(--border-radius);
+        padding: 25px;
+        box-shadow: var(--box-shadow);
+    }
+    
+    .cart-summary h4 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    
+    .summary-row.total {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary);
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+        margin-top: 15px;
+    }
+    
+    .empty-cart {
+        text-align: center;
+        padding: 50px 20px;
+        background: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+    
+    .empty-cart i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    .empty-cart h3 {
+        margin-bottom: 15px;
+        color: var(--dark);
+    }
+    
+    .empty-cart p {
+        color: var(--gray);
+        margin-bottom: 25px;
+    }
+    .empty-cart .btn {
+        padding: 0.6rem 1.5rem;
+        font-size: 1rem;
+        border-radius: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="bg-light py-3">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'shop:home' %}">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Cart Section -->
+<section class="py-5">
+    <div class="container">
+        <h1 class="mb-4">Shopping Cart</h1>
+        
+        {% if not user.is_authenticated %}
+            <div class="alert alert-info">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">Shopping as a guest</h5>
+                        <p class="mb-0">
+                            <a href="{% url 'users:login' %}?next={% url 'shop:checkout' %}" class="alert-link fw-bold">Sign in</a> or 
+                            <a href="{% url 'users:register' %}" class="alert-link fw-bold">create an account</a> to save your cart and checkout faster.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        {% if cart and cart.items.count > 0 %}
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="cart-table">
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Total</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart.items.all %}
+                                    <tr class="cart-item" data-item-id="{{ item.id }}">
+                                        <td>
+                                            <div class="product-info d-flex align-items-center">
+                                                <div class="position-relative me-3" style="width: 80px; height: 80px; flex-shrink: 0;">
+                                                    {% if item.product.get_primary_image %}
+                                                        <img src="{{ item.product.get_primary_image.image.url }}" 
+                                                             alt="{{ item.product.name }}" 
+                                                             class="img-fluid rounded"
+                                                             style="width: 100%; height: 100%; object-fit: contain;">
+                                                    {% elif item.product.image %}
+                                                        <img src="{{ item.product.image.url }}" 
+                                                             alt="{{ item.product.name }}" 
+                                                             class="img-fluid rounded"
+                                                             style="width: 100%; height: 100%; object-fit: contain;">
+                                                    {% else %}
+                                                        <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center rounded">
+                                                            <i class="fas fa-image text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <h6 class="product-title mb-1">{{ item.product.name }}</h6>
+                                                    {% if item.product.category %}
+                                                        <small class="text-muted d-block">{{ item.product.category.name }}</small>
+                                                    {% endif %}
+                                                    <small class="text-muted">SKU: {{ item.product.sku|default:'N/A' }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="product-price">${{ item.product.price }}</td>
+                                        <td>
+                                            <form method="post" action="{% url 'shop:update-cart' item.id %}" class="update-cart-form" data-item-id="{{ item.id }}">
+                                                {% csrf_token %}
+                                                <div class="d-flex align-items-center">
+                                                    <input type="number" 
+                                                           name="quantity" 
+                                                           value="{{ item.quantity }}" 
+                                                           min="1" 
+                                                           max="{{ item.product.stock|add:item.quantity }}" 
+                                                           class="form-control form-control-sm quantity-input" 
+                                                           data-item-id="{{ item.id }}" 
+                                                           data-stock="{{ item.product.stock }}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary ms-2 update-btn" data-item-id="{{ item.id }}">
+                                                        <span class="spinner-border spinner-border-sm d-none" id="spinner-{{ item.id }}" role="status" aria-hidden="true"></span>
+                                                        <span class="btn-text">Update</span>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="item-total text-end" id="item-total-{{ item.id }}">${{ item.total_price }}</td>
+                                        <td class="text-end">
+                                            <form method="post" action="{% url 'shop:remove-from-cart' item.id %}" class="remove-item-form d-inline" data-item-id="{{ item.id }}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-link text-danger p-0" data-item-id="{{ item.id }}" title="Remove item">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'shop:category-list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-1"></i> Continue Shopping
+                        </a>
+                        <button class="btn btn-outline-secondary" id="update-cart-btn">
+                            <i class="fas fa-sync-alt me-2"></i> Update Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mt-4 mt-lg-0">
+                    <div class="cart-summary">
+                        <h4>Order Summary</h4>
+                        <div class="summary-row">
+                            <span>Subtotal ({{ cart.items_count }} item{% if cart.items_count != 1 %}s{% endif %})</span>
+                            <span>${{ cart.total_price|floatformat:2 }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span class="text-success">Free</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax</span>
+                            <span>$0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>${{ cart.total_price|floatformat:2 }}</span>
+                        </div>
+                        <a href="{% url 'shop:checkout' %}" class="btn btn-primary btn-lg w-100 mt-3 {% if not user.is_authenticated %}disabled{% endif %}" {% if not user.is_authenticated %}data-bs-toggle="tooltip" data-bs-placement="top" title="Please sign in to checkout"{% endif %}>
+                            {% if user.is_authenticated %}
+                                Proceed to Checkout
+                            {% else %}
+                                Sign In to Checkout
+                            {% endif %}
+                        </a>
+                        {% if not user.is_authenticated %}
+                            <p class="text-muted small text-center mt-2 mb-0">
+                                <a href="{% url 'users:login' %}?next={% url 'shop:checkout' %}" class="text-primary fw-bold">Sign in</a> or 
+                                <a href="{% url 'users:register' %}" class="text-primary fw-bold">create an account</a> for a faster checkout
+                            </p>
+                        {% endif %}
+                        <div class="mt-3">
+                            <div class="d-flex align-items-center text-muted">
+                                <i class="fas fa-lock me-2"></i>
+                                <small>Secure Checkout</small>
+                            </div>
+                            <div class="d-flex align-items-center text-muted mt-1">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                <small>Your information is secure</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>        
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Your cart is empty</h3>
+                <p>Looks like you haven't added any items to your cart yet.</p>
+                <a href="{% url 'shop:category-list' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Continue Shopping
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<button id="test-toast" class="btn btn-primary mb-3">Test Toast Notifications</button>
+
+<script>
+$(document).ready(function() {
+    // Test toast notifications
+    $('#test-toast').on('click', function() {
+        // Show different types of toasts
+        showToast('success', 'This is a success message!', 'Success');
+        
+        setTimeout(() => {
+            showToast('error', 'This is an error message!', 'Error');
+        }, 1000);
+        
+        setTimeout(() => {
+            showToast('info', 'This is an info message!', 'Info');
+        }, 2000);
+        
+        setTimeout(() => {
+            showToast('warning', 'This is a warning message!', 'Warning');
+        }, 3000);
+    });
+});
+</script>
+<script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}
+

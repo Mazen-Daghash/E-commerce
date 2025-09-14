@@ -1,0 +1,370 @@
+{% extends 'shop/base_shop.html' %}
+{% load static %}
+
+{% block title %}Categories - {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #1d4ed8;           /* Darker blue */
+        --primary-light: #3b82f6;     /* Primary blue */
+        --primary-lighter: #60a5fa;   /* Lighter blue */
+        --primary-lightest: #dbeafe;  /* Very light blue */
+        --secondary: #1e40af;         /* Dark blue */
+        --light-bg: #f8fafc;          /* Light gray */
+        --dark: #1e293b;              /* Dark blue-gray */
+        --light-text: #64748b;        /* Lighter text */
+        --success: #1d4ed8;           /* Blue for success */
+        --danger: #b91c1c;            /* Red for errors */
+        --border-radius: 0.5rem;
+        --shadow: 0 4px 6px -1px rgba(29, 78, 216, 0.1), 0 2px 4px -1px rgba(29, 78, 216, 0.05);
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: white;
+        padding: 4rem 0;
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(29, 78, 216, 0.1);
+    }
+    
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('{% static "img/tech-pattern.png" %}') center/cover;
+        opacity: 0.1;
+    }
+    
+    .category-card {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 20px rgba(29, 78, 216, 0.05);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(29, 78, 216, 0.15);
+        border-color: var(--primary-light);
+    }
+    
+    .category-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--primary-lightest);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        position: relative;
+        z-index: 1;
+        border: 2px solid var(--primary-lighter);
+        transition: all 0.3s ease;
+    }
+    
+    .category-icon {
+        font-size: 2.2rem;
+        color: var(--primary);
+        margin: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .category-card:hover .category-icon {
+        transform: scale(1.1);
+    }
+    
+    .category-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: var(--primary);
+        color: white;
+        border-radius: 50px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        box-shadow: 0 4px 6px rgba(29, 78, 216, 0.15);
+        border: 2px solid white;
+        z-index: 2;
+        transition: all 0.3s ease;
+    }
+    
+    .category-card:hover .category-badge {
+        background: var(--primary-light);
+        transform: translateY(-2px);
+    }
+    
+    .category-img {
+        height: 160px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .category-card:hover .category-img {
+        transform: scale(1.05);
+    }
+    
+    .category-img.bg-light {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    
+    .category-body {
+        padding: 1.8rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+        background: white;
+    }
+    
+    .category-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: #1f2937;
+    }
+    
+    .category-description {
+        color: #6b7280;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn-explore {
+        background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+        color: white;
+        border: none;
+        padding: 0.65rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        margin-top: auto;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .btn-explore:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+        color: white;
+    }
+    
+    .category-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+    
+    .category-description {
+        color: var(--light-text);
+        margin-bottom: 1rem;
+        flex-grow: 1;
+    }
+    
+    .btn-explore {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: var(--border-radius);
+        transition: all 0.3s ease;
+        text-align: center;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .btn-explore:hover {
+        background: var(--primary-hover);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    .category-img-container {
+        position: relative;
+        padding-top: 70%;
+        background: #f9fafb;
+        overflow: hidden;
+    }
+    
+    .category-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .category-card:hover .category-img {
+        transform: scale(1.05);
+    }
+    
+    .category-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .product-count {
+        font-size: 0.875rem;
+        color: var(--light-text);
+    }
+    
+    @media (max-width: 768px) {
+        .category-banner {
+            padding: 2rem 0;
+            margin: 0 0 2rem;
+            border-radius: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Debug Info -->
+
+<!-- Page Header -->
+<header class="page-header">
+    <div class="container text-center position-relative">
+        <h1 class="display-4 fw-bold mb-3">Shop by Category</h1>
+        <p class="lead mb-0">Browse our wide selection of tech products organized by category</p>
+    </div>
+</header>
+
+<!-- Categories Grid -->
+<div class="container mb-5">
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-6 col-lg-4">
+            <div class="category-card">
+                <!-- Category Image with Gradient Overlay -->
+                <div class="position-relative overflow-hidden">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" 
+                             alt="{{ category.name }}" 
+                             class="category-img">
+                    {% else %}
+                        <div class="category-img bg-light">
+                            {% with category_name=category.name|lower %}
+                                {% if 'laptop' in category_name %}
+                                    <i class="fas fa-laptop fa-5x" style="color: #4f46e5; opacity: 0.8;"></i>
+                                {% elif 'phone' in category_name or 'mobile' in category_name or 'smartphone' in category_name %}
+                                    <i class="fas fa-mobile-alt fa-5x" style="color: #7c3aed; opacity: 0.8;"></i>
+                                {% elif 'tablet' in category_name %}
+                                    <i class="fas fa-tablet-alt fa-5x" style="color: #8b5cf6; opacity: 0.8;"></i>
+                                {% elif 'headphone' in category_name or 'earphone' in category_name %}
+                                    <i class="fas fa-headphones fa-5x" style="color: #a855f7; opacity: 0.8;"></i>
+                                {% elif 'camera' in category_name or 'photo' in category_name %}
+                                    <i class="fas fa-camera fa-5x" style="color: #d946ef; opacity: 0.8;"></i>
+                                {% elif 'game' in category_name or 'console' in category_name %}
+                                    <i class="fas fa-gamepad fa-5x" style="color: #ec4899; opacity: 0.8;"></i>
+                                {% elif 'watch' in category_name or 'smartwatch' in category_name %}
+                                    <i class="fas fa-clock fa-5x" style="color: #f43f5e; opacity: 0.8;"></i>
+                                {% elif 'tv' in category_name or 'television' in category_name %}
+                                    <i class="fas fa-tv fa-5x" style="color: #f97316; opacity: 0.8;"></i>
+                                {% else %}
+                                    <i class="fas fa-box-open fa-5x" style="color: #6b7280; opacity: 0.8;"></i>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    {% endif %}
+                    {% if category.products.count > 0 %}
+                    <span class="category-badge">{{ category.products.count }} items</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Category Body -->
+                <div class="category-body">
+                    <div class="category-icon-wrapper">
+                        {% with category_name=category.name|lower %}
+                            {% if 'laptop' in category_name %}
+                                <i class="fas fa-laptop category-icon"></i>
+                            {% elif 'phone' in category_name or 'mobile' in category_name or 'smartphone' in category_name %}
+                                <i class="fas fa-mobile-alt category-icon"></i>
+                            {% elif 'tablet' in category_name %}
+                                <i class="fas fa-tablet-alt category-icon"></i>
+                            {% elif 'headphone' in category_name or 'earphone' in category_name %}
+                                <i class="fas fa-headphones category-icon"></i>
+                            {% elif 'camera' in category_name or 'photo' in category_name %}
+                                <i class="fas fa-camera category-icon"></i>
+                            {% elif 'game' in category_name or 'console' in category_name %}
+                                <i class="fas fa-gamepad category-icon"></i>
+                            {% elif 'watch' in category_name or 'smartwatch' in category_name %}
+                                <i class="fas fa-clock category-icon"></i>
+                            {% elif 'tv' in category_name or 'television' in category_name %}
+                                <i class="fas fa-tv category-icon"></i>
+                            {% else %}
+                                <i class="fas fa-box-open category-icon"></i>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    <h3 class="category-title">{{ category.name }}</h3>
+                    {% if category.description %}
+                    <p class="category-description">{{ category.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    <a href="{% url 'shop:category-products' slug=category.slug %}" 
+                       class="btn btn-explore mt-auto">
+                        <i class="fas fa-arrow-right me-2"></i>Explore Collection
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="py-5">
+                <i class="fas fa-boxes fa-4x text-muted mb-3"></i>
+                <h3 class="h4">No Categories Found</h3>
+                <p class="text-muted">Check back later for our latest product categories.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Call to Action -->
+<section class="py-5" style="background-color: var(--primary-lightest);">
+    <div class="container text-center">
+        <h2 class="mb-4">Can't Find What You're Looking For?</h2>
+        <p class="lead mb-4">Explore our full product catalog or contact our support team for assistance.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'shop:home' %}#featured-products" class="btn btn-primary btn-lg">View Featured Products</a>
+            <a href="{% url 'shop:contact' %}" class="btn btn-outline-primary btn-lg">Contact Support</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

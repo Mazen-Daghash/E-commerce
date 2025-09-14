@@ -1,0 +1,291 @@
+{% extends "shop/base_shop.html" %}
+
+{% block title %}Order #{{ order.id }} - ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Timeline Styles */
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 1.5rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-bottom: 1.5rem;
+        padding-left: 2rem;
+    }
+    
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+    
+    .timeline-item.completed .timeline-point {
+        background: #198754;
+        color: white;
+    }
+    
+    .timeline-item.active .timeline-point {
+        background: #0d6efd;
+        color: white;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.2);
+    }
+    
+    .timeline-item.cancelled .timeline-point {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .timeline-point {
+        position: absolute;
+        left: -1.5rem;
+        top: 0.25rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+    }
+    
+    .timeline-content {
+        padding: 0.75rem 1rem;
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+    }
+    
+    .timeline-item.active .timeline-content {
+        background: #e7f1ff;
+        border-left: 3px solid #0d6efd;
+    }
+    
+    .timeline-item.completed .timeline-content {
+        background: #e8f5ee;
+        border-left: 3px solid #198754;
+    }
+    
+    .timeline-item.cancelled .timeline-content {
+        background: #fdf3f4;
+        border-left: 3px solid #dc3545;
+    }
+    
+    .timeline h6 {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Order #{{ order.id }}</h1>
+        <span class="badge {% if order.status == 'delivered' %}bg-success
+            {% elif order.status == 'cancelled' %}bg-danger
+            {% elif order.status == 'shipped' %}bg-info
+            {% elif order.status == 'processing' %}bg-primary
+            {% else %}bg-warning{% endif %} fs-6">
+            {{ order.get_status_display|title }}
+        </span>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Items</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for item in order.items.all %}
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                                         class="img-fluid rounded" style="max-height: 80px;">
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-1">{{ item.product.name }}</h6>
+                                    <small class="text-muted">Qty: {{ item.quantity }}</small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="h6 mb-0">${{ item.price }}</div>
+                                    <small class="text-muted">${{ item.price }} x {{ item.quantity }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Status Timeline -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <!-- Order Placed -->
+                        <div class="timeline-item {% if order.status != 'cancelled' %}active{% endif %} completed">
+                            <div class="timeline-point"><i class="fas fa-check"></i></div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <p class="mb-0 text-muted">{{ order.created_at|date:"F d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Processing -->
+                        <div class="timeline-item 
+                            {% if order.status == 'processing' %}active
+                            {% elif order.status == 'shipped' or order.status == 'delivered' %}completed
+                            {% endif %}">
+                            <div class="timeline-point">
+                                {% if order.status == 'processing' %}<i class="fas fa-spinner fa-spin"></i>
+                                {% elif order.status == 'shipped' or order.status == 'delivered' %}<i class="fas fa-check"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Processing</h6>
+                                {% if order.status == 'processing' %}
+                                    <p class="mb-0 text-muted">We're preparing your order</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Shipped -->
+                        <div class="timeline-item 
+                            {% if order.status == 'shipped' %}active
+                            {% elif order.status == 'delivered' %}completed
+                            {% endif %}">
+                            <div class="timeline-point">
+                                {% if order.status == 'shipped' %}<i class="fas fa-truck"></i>
+                                {% elif order.status == 'delivered' %}<i class="fas fa-check"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Shipped</h6>
+                                {% if order.status == 'shipped' %}
+                                    <p class="mb-0 text-muted">Your order is on the way</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Delivered -->
+                        <div class="timeline-item {% if order.status == 'delivered' %}active{% endif %}">
+                            <div class="timeline-point">
+                                {% if order.status == 'delivered' %}<i class="fas fa-check"></i>{% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                                {% if order.status == 'delivered' %}
+                                    <p class="mb-0 text-muted">Your order has been delivered</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Cancelled (only shown if status is cancelled) -->
+                        {% if order.status == 'cancelled' %}
+                        <div class="timeline-item cancelled active">
+                            <div class="timeline-point"><i class="fas fa-times"></i></div>
+                            <div class="timeline-content">
+                                <h6>Cancelled</h6>
+                                <p class="mb-0 text-muted">This order has been cancelled</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Current Status Display -->
+                        <div class="mt-4 p-3 rounded" style="background-color: #f8f9fa; border-left: 4px solid var(--primary);">
+                            <h6 class="mb-1">Current Status</h6>
+                            <p class="mb-0 fw-bold">
+                                {% if order.status == 'pending' %}
+                                    <i class="fas fa-clock text-warning me-2"></i>Pending
+                                {% elif order.status == 'processing' %}
+                                    <i class="fas fa-spinner fa-spin text-primary me-2"></i>Processing
+                                {% elif order.status == 'shipped' %}
+                                    <i class="fas fa-truck text-info me-2"></i>Shipped
+                                {% elif order.status == 'delivered' %}
+                                    <i class="fas fa-check-circle text-success me-2"></i>Delivered
+                                {% elif order.status == 'cancelled' %}
+                                    <i class="fas fa-times-circle text-danger me-2"></i>Cancelled
+                                {% endif %}
+                                <span class="text-muted ms-2">Updated: {{ order.updated_at|timesince }} ago</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Shipping Information</h5>
+                </div>
+                <div class="card-body">
+                    <address>
+                        {{ order.shipping_address|linebreaks }}
+                    </address>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>${{ order.total_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Total</span>
+                        <span>${{ order.total_price }}</span>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <span class="text-muted">Payment Method</span>
+                        <div class="fw-bold">
+                            {% if order.payment_method == 'credit_card' %}
+                                <i class="fas fa-credit-card me-2"></i>Credit Card
+                            {% else %}
+                                <i class="fab fa-paypal me-2"></i>PayPal
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <span class="text-muted">Order Date</span>
+                        <div class="fw-bold">{{ order.created_at|date:"F d, Y H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 mt-3">
+                <a href="{% url 'shop:order-list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

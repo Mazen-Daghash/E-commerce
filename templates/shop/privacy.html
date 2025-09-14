@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h1 class="h3 mb-3">{{ title }}</h1>
+                        <p class="text-muted">{{ page_description }}</p>
+                    </div>
+                    
+                    <div class="content">
+                        <h2 class="h4 mb-4">1. Information We Collect</h2>
+                        <p>We collect information when you:</p>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">- Create an account</li>
+                            <li class="mb-2">- Make purchases</li>
+                            <li class="mb-2">- Contact customer support</li>
+                            <li>- Browse our website</li>
+                        </ul>
+
+                        <h2 class="h4 mb-4">2. How We Use Your Information</h2>
+                        <p>We use your information to:</p>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">- Process your orders</li>
+                            <li class="mb-2">- Provide customer support</li>
+                            <li class="mb-2">- Improve our services</li>
+                            <li>- Send important updates</li>
+                        </ul>
+
+                        <h2 class="h4 mb-4">3. Information Sharing</h2>
+                        <p>We do not sell or share your personal information with third parties, except as required by law or to provide our services.</p>
+
+                        <h2 class="h4 mb-4">4. Your Rights</h2>
+                        <p>You have the right to:</p>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">- Access your information</li>
+                            <li class="mb-2">- Correct inaccuracies</li>
+                            <li class="mb-2">- Request deletion</li>
+                            <li>- Opt out of communications</li>
+                        </ul>
+
+                        <h2 class="h4 mb-4">5. Security</h2>
+                        <p>We implement security measures to protect your information. However, no method of transmission over the internet is 100% secure.</p>
+
+                        <h2 class="h4 mb-4">6. Children's Privacy</h2>
+                        <p>Our website is not intended for children under 13 years of age. We do not knowingly collect personal information from children.</p>
+
+                        <h2 class="h4 mb-4">7. Changes to Privacy Policy</h2>
+                        <p>We may update this privacy policy from time to time. Your continued use of our website after any changes constitutes your acceptance of the new policy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

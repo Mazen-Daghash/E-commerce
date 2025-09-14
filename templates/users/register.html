@@ -1,0 +1,219 @@
+{% extends "base_user.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign Up - ShopEase{% endblock %}
+
+{% block user_content %}
+<style>
+/* Style form inputs consistently */
+.form-control {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 0;
+    box-shadow: none;
+    transition: border-color 0.15s ease-in-out;
+}
+
+/* Remove blue outline on focus */
+.form-control:focus {
+    border-color: #dee2e6;
+    box-shadow: none;
+    outline: none;
+}
+
+/* Add margin to form groups for better spacing */
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+/* Style form labels */
+.form-label {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #495057;
+}
+
+/* Style the form container */
+form {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+</style>
+<div class="text-center mb-4">
+    <i class="fas fa-user-plus fa-3x text-primary mb-4"></i>
+    <h2 class="h4 mb-3">Create an Account</h2>
+    <p class="text-muted">Join ShopEase and start shopping today</p>
+</div>
+
+{% if form.errors %}
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <div>
+                <p class="mb-1">Please fix the following errors:</p>
+                <ul class="mb-0 ps-3">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error|escape }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error|escape }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% endif %}
+
+<form method="POST" novalidate autocomplete="on">
+    {% csrf_token %}
+    
+    <div class="mb-4">
+        <label for="{{ form.username.id_for_label }}" class="form-label">
+            <i class="fas fa-user me-2"></i>Username
+        </label>
+        {{ form.username|as_crispy_field }}
+        <input type="hidden" name="username_autocomplete" value="username" autocomplete="username" style="display: none;">
+        <div class="form-text">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</div>
+    </div>
+    
+    <div class="mb-4">
+        <label for="{{ form.email.id_for_label }}" class="form-label">
+            <i class="fas fa-envelope me-2"></i>Email
+        </label>
+        {{ form.email }}
+        <input type="hidden" name="email_autocomplete" value="email" autocomplete="email" style="display: none;">
+        <div class="form-text">Enter a valid email address.</div>
+    </div>
+    
+    <div class="mb-4">
+        <label for="{{ form.password1.id_for_label }}" class="form-label">
+            <i class="fas fa-lock me-2"></i>Password
+        </label>
+        {{ form.password1 }}
+        <input type="hidden" name="password1_autocomplete" value="new-password" autocomplete="new-password" style="display: none;">
+        <div class="form-text">
+            <ul class="mb-0 ps-3">
+                <li>Your password can't be too similar to your other personal information.</li>
+                <li>Your password must contain at least 8 characters.</li>
+                <li>Your password can't be a commonly used password.</li>
+                <li>Your password can't be entirely numeric.</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="mb-4">
+        <label for="{{ form.password2.id_for_label }}" class="form-label">
+            <i class="fas fa-lock me-2"></i>Confirm Password
+        </label>
+        {{ form.password2 }}
+        <input type="hidden" name="password2_autocomplete" value="new-password" autocomplete="new-password" style="display: none;">
+        <div class="form-text">Enter the same password as before, for verification.</div>
+    </div>
+    
+    <div class="mb-4">
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="terms_agree" required>
+            <label class="form-check-label" for="terms_agree">
+                I agree to the <a href="{% url 'shop:terms' %}" class="text-primary">Terms of Service</a> and
+                <a href="{% url 'shop:privacy' %}" class="text-primary">Privacy Policy</a>
+            </label>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary w-100 py-3">
+        <i class="fas fa-user-plus me-2"></i>Sign Up
+    </button>
+</form>
+
+<div class="text-center mt-4">
+    <p class="text-muted small">
+        Already have an account? 
+        <a href="{% url 'users:login' %}" class="text-primary">Sign In</a>
+    </p>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-label i {
+        color: var(--gray);
+    }
+    
+    .form-control {
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        border: 1px solid #e9ecef;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(59, 183, 126, 0.25);
+    }
+    
+    .btn-primary {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        font-family: 'Poppins', sans-serif;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 1rem;
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+    
+    .btn-primary:hover {
+        background-color: var(--primary-dark);
+        border-color: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(59, 183, 126, 0.3);
+    }
+    
+    .alert {
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        border: none;
+    }
+    
+    .alert i {
+        font-size: 1.25rem;
+    }
+    
+    .btn-close {
+        opacity: 0.5;
+    }
+    
+    .btn-close:hover {
+        opacity: 1;
+    }
+    
+    .form-check-input {
+        width: 1.25em;
+        height: 1.25em;
+        border-radius: 0.25em;
+    }
+    
+    .form-check-label {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.9rem;
+        color: var(--gray);
+    }
+</style>
+{% endblock %}

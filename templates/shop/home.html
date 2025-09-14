@@ -1,0 +1,933 @@
+{% extends "shop/base_shop.html" %}
+{% load static %}
+
+{% block title %}ShopCart - Home{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 80px 0 40px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 0 0 30px 30px;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        z-index: 1;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        background: radial-gradient(circle at 80% 50%, rgba(37, 99, 235, 0.03) 0%, transparent 50%);
+        z-index: -1;
+    }
+    
+    .hero-content {
+        max-width: 600px;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .hero-content h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        color: #1a1a1a;
+    }
+    
+    .hero-content p {
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
+        color: #4a5568;
+        line-height: 1.6;
+    }
+    
+    .hero-badge {
+        display: inline-block;
+        background-color: #2563eb;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .hero-cta {
+        display: inline-block;
+        background-color: #2563eb;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-right: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .hero-cta.secondary {
+        background-color: white;
+        color: #2563eb;
+        border: 2px solid #2563eb;
+    }
+    
+    .hero-cta:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .hero-img {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .hero-img img {
+        max-width: 100%;
+        max-height: 500px;
+        width: auto;
+        height: auto;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        object-fit: contain;
+    }
+    
+    .hero-shape {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        overflow: hidden;
+    }
+    
+    .hero-shape::before,
+    .hero-shape::after,
+    .hero-shape div {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.5;
+    }
+    
+    .hero-shape::before {
+        width: 400px;
+        height: 400px;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(99, 102, 241, 0.1) 100%);
+        top: -100px;
+        right: -100px;
+        animation: float 15s ease-in-out infinite;
+    }
+    
+    .hero-shape::after {
+        width: 500px;
+        height: 500px;
+        background: linear-gradient(45deg, rgba(236, 72, 153, 0.1) 0%, rgba(219, 39, 119, 0.15) 100%);
+        bottom: -150px;
+        left: -100px;
+        animation: float 20s ease-in-out infinite reverse;
+    }
+    
+    .hero-shape div:nth-child(1) {
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.15) 100%);
+        top: 50%;
+        left: 10%;
+        animation: float 25s ease-in-out infinite;
+    }
+    
+    .hero-shape div:nth-child(2) {
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(270deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.15) 100%);
+        top: 20%;
+        right: 15%;
+        animation: float 18s ease-in-out infinite reverse;
+    }
+    
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-20px) rotate(5deg);
+        }
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 0.4;
+        }
+        50% {
+            opacity: 0.6;
+        }
+    }
+    
+    /* Ratings Section */
+    .customer-ratings {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .rating-card {
+        background: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+    
+    .rating-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .rating-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(37, 99, 235, 0.1);
+        border-radius: 50%;
+    }
+    
+    .rating-icon i {
+        color: var(--primary);
+    }
+    
+    .stars {
+        font-size: 1.2rem;
+        color: #ffc107;
+        margin-bottom: 15px;
+    }
+    
+    .customer-info {
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+    
+    /* Review Modal Styles */
+    .rating-stars {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 5px;
+    }
+    
+    .rating-stars input[type="radio"] {
+        display: none;
+    }
+    
+    .rating-stars label {
+        color: #ddd;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    
+    .rating-stars input[type="radio"]:checked ~ label,
+    .rating-stars input[type="radio"]:hover ~ label,
+    .rating-stars label:hover,
+    .rating-stars label:hover ~ label {
+        color: #ffc107;
+    }
+    
+    .rating-stars input[type="radio"]:checked ~ label {
+        color: #ffc107;
+    }
+    
+    .modal-content {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .modal-header {
+        border-bottom: 1px solid #eee;
+        background-color: #f8f9fa;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    
+    .modal-title {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    
+    /* Categories Section */
+    .section-title {
+        position: relative;
+        margin-bottom: 3rem;
+        padding-bottom: 1rem;
+    }
+    
+    .section-title h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .section-title p {
+        color: var(--gray);
+        margin-bottom: 0;
+    }
+    
+    .category-card {
+        background: #fff;
+        border-radius: var(--border-radius);
+        padding: 30px 20px;
+        text-align: center;
+        transition: var(--transition);
+        box-shadow: var(--box-shadow);
+        margin-bottom: 30px;
+        border: 1px solid #eee;
+    }
+    
+    .category-card i {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 15px;
+        display: inline-block;
+    }
+    
+    .category-card h3 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+    
+    .category-card p {
+        color: var(--gray);
+        margin-bottom: 0;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    
+    .new-arrivals-text {
+        display: inline-block;
+        padding-left: 100%;
+        animation: scroll 20s linear infinite;
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #000;
+        text-transform: uppercase;
+        letter-spacing: 5px;
+    }
+    
+    @keyframes scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-100%); }
+    }
+    
+    /* Product Cards */
+    .product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        will-change: transform, box-shadow;
+        backface-visibility: hidden;
+        transform: translateZ(0);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1), 0 6px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .product-img-container {
+        width: 100%;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: #f8fafc;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border-radius: 12px 12px 0 0;
+    }
+    
+    .product-info {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        background: white;
+        border-radius: 0 0 12px 12px;
+        transition: background-color 0.3s ease;
+    }
+    
+    .product-card:hover .product-info {
+        background-color: #f9fafb;
+    }
+    
+    .product-category {
+        font-size: 0.8rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+    
+    .product-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+    }
+    
+    .product-title a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+    .product-title a:hover {
+        color: #3b82f6;
+    }
+    
+    .product-price {
+        margin-top: auto;
+        font-weight: 600;
+        color: #111827;
+    }
+    
+    .current-price {
+        font-size: 1.25rem;
+        color: #1f2937;
+    }
+    
+    .original-price {
+        font-size: 0.875rem;
+        color: #9ca3af;
+        text-decoration: line-through;
+        margin-left: 0.5rem;
+    }
+    
+    /* Category Icon */
+    .category-icon {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: rgba(255, 255, 255, 0.9);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #3b82f6;
+        font-size: 16px;
+        z-index: 10;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .product-card:hover .category-icon {
+        transform: scale(1.1);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    /* Product Actions */
+    .product-actions {
+        margin-top: 1rem;
+    }
+    
+    /* Moving Banner */
+    .moving-banner {
+        overflow: hidden;
+        white-space: nowrap;
+        position: relative;
+        width: 100%;
+    }
+    
+    .marquee-container {
+        display: flex;
+        width: 100%;
+        overflow: hidden;
+    }
+    
+    .marquee-content {
+        display: flex;
+        animation: scroll 30s linear infinite;
+        white-space: nowrap;
+        min-width: 100%;
+    }
+    
+    .marquee-content span {
+        display: inline-block;
+        padding: 0 2rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        font-size: 0.9rem;
+    }
+    
+    @keyframes scroll {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-66.666%);
+        }
+    }
+    
+    /* New Arrivals Section */
+    .section-title h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #1a1a1a;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .section-title h2::after {
+        content: '';
+        position: absolute;
+        width: 60%;
+        height: 4px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        bottom: -10px;
+        left: 0;
+        border-radius: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <span class="hero-badge">Welcome to TechHub</span>
+                    <h1>Discover Amazing Tech Products</h1>
+                    <p>Shop the latest in technology including laptops, smartphones, and smart home devices. Enjoy fast shipping, easy returns, and exceptional customer service.</p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'shop:category-list' %}" class="hero-cta">Shop Now</a>
+                        <a href="#featured-products" class="hero-cta secondary">Explore Deals</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-flex">
+                <div class="hero-img" style="margin-left: 50px;">
+                    <img src="{% static 'images/hero-image.jpg' %}" alt="Featured Tech Products" class="img-fluid">
+                    <div class="hero-shape">
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section py-5">
+    <div class="container">
+        <div class="section-title text-center">
+            <h2>Shop by Category</h2>
+            <p>Browse our wide selection of tech products by category</p>
+            <a href="{% url 'shop:category-list' %}" class="btn btn-outline-primary mt-2">View All Categories</a>
+        </div>
+        <div class="row">
+            {% for category in categories|slice:":3" %}
+            <div class="col-md-4">
+                <div class="category-card">
+                    <i class="fas fa-{{ category.icon|default:'tag' }}"></i>
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.description|default:''|truncatewords:5 }}</p>
+                    <a href="{% url 'shop:category-products' slug=category.slug %}" class="btn btn-outline-primary mt-3">View Products</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p>No categories available.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals Banner -->
+<div class="new-arrivals-banner">
+    <div class="new-arrivals-text">
+
+    </div>
+</div>
+
+<!-- Featured Products Banner -->
+<div class="moving-banner bg-primary text-white py-2 mb-4">
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>🔥 Hot Deals • Limited Time Offers • Free Shipping on All Orders • Shop Now! 🔥</span>
+            <span>🔥 Hot Deals • Limited Time Offers • Free Shipping on All Orders • Shop Now! 🔥</span>
+            <span>🔥 Hot Deals • Limited Time Offers • Free Shipping on All Orders • Shop Now! 🔥</span>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Products Section -->
+<div class="container py-4">
+    <!-- Recently Added Section -->
+    <section id="recently-added" class="mb-5">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">Recently Added</h2>
+            <a href="{% url 'shop:category-list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        <div class="row g-4">
+            {% if recently_added %}
+                {% for product in recently_added %}
+                    {% include 'shop/includes/product_card.html' %}
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <div class="alert alert-info">No recently added products available.</div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Most Bought Section -->
+    <section id="most-bought" class="mb-5">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">Most Popular</h2>
+            <a href="{% url 'shop:category-list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        <div class="row g-4">
+            {% if most_bought %}
+                {% for product in most_bought %}
+                    {% include 'shop/includes/product_card.html' %}
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <div class="alert alert-info">No popular products available.</div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- On Sale Section -->
+    <section id="on-sale">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">Special Offers</h2>
+            <a href="{% url 'shop:category-list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        <div class="row g-4">
+            {% if on_sale %}
+                {% for product in on_sale %}
+                    {% include 'shop/includes/product_card.html' %}
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <div class="alert alert-info">No special offers available at the moment.</div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'shop:category-list' %}" class="btn btn-primary px-4">
+                <i class="fas fa-th me-2"></i>View All Categories
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Ratings Section -->
+<section class="customer-ratings py-5 bg-white">
+    <div class="container">
+        <div class="section-title text-center mb-5">
+            <h2>What Our Customers Say</h2>
+            <p>Rated excellent by thousands of satisfied customers</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Delivery Rating -->
+            <div class="col-md-4">
+                <div class="rating-card text-center p-4 h-100">
+                    <div class="rating-icon mb-3">
+                        <i class="fas fa-truck fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Fast & Reliable Delivery</h3>
+                    <div class="stars mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star-half-alt text-warning"></i>
+                        <span class="ms-2">4.8/5</span>
+                    </div>
+                    <p class="text-muted">"My order arrived earlier than expected and was perfectly packaged."</p>
+                    <div class="customer-info mt-3">
+                        <strong>Ahmed M.</strong>
+                        <div class="text-muted small">Verified Buyer</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Customer Service Rating -->
+            <div class="col-md-4">
+                <div class="rating-card text-center p-4 h-100">
+                    <div class="rating-icon mb-3">
+                        <i class="fas fa-headset fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Excellent Support</h3>
+                    <div class="stars mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <span class="ms-2">5.0/5</span>
+                    </div>
+                    <p class="text-muted">"The support team was incredibly helpful and resolved my issue immediately."</p>
+                    <div class="customer-info mt-3">
+                        <strong>Sarah K.</strong>
+                        <div class="text-muted small">Loyal Customer</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Product Quality Rating -->
+            <div class="col-md-4">
+                <div class="rating-card text-center p-4 h-100">
+                    <div class="rating-icon mb-3">
+                        <i class="fas fa-star fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Top Quality Products</h3>
+                    <div class="stars mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="far fa-star text-warning"></i>
+                        <span class="ms-2">4.5/5</span>
+                    </div>
+                    <p class="text-muted">"The product quality exceeded my expectations. Will definitely shop again!"</p>
+                    <div class="customer-info mt-3">
+                        <strong>Mohammed A.</strong>
+                        <div class="text-muted small">First-time Buyer</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                <i class="fas fa-comment-alt me-2"></i>Leave a Review
+            </button>
+        </div>
+            
+            <!-- Review Modal -->
+            <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="reviewModalLabel">Write a Review</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="reviewForm">
+                                <div class="mb-3">
+                                    <label for="reviewerName" class="form-label">Your Name</label>
+                                    <input type="text" class="form-control" id="reviewerName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="reviewerEmail" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="reviewerEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Rating</label>
+                                    <div class="rating-stars mb-2">
+                                        <input type="radio" id="star5" name="rating" value="5" required>
+                                        <label for="star5"><i class="fas fa-star"></i></label>
+                                        <input type="radio" id="star4" name="rating" value="4">
+                                        <label for="star4"><i class="fas fa-star"></i></label>
+                                        <input type="radio" id="star3" name="rating" value="3">
+                                        <label for="star3"><i class="fas fa-star"></i></label>
+                                        <input type="radio" id="star2" name="rating" value="2">
+                                        <label for="star2"><i class="fas fa-star"></i></label>
+                                        <input type="radio" id="star1" name="rating" value="1">
+                                        <label for="star1"><i class="fas fa-star"></i></label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="reviewCategory" class="form-label">Category</label>
+                                    <select class="form-select" id="reviewCategory" required>
+                                        <option value="" selected disabled>Select a category</option>
+                                        <option value="delivery">Delivery Experience</option>
+                                        <option value="service">Customer Service</option>
+                                        <option value="product">Product Quality</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="reviewText" class="form-label">Your Review</label>
+                                    <textarea class="form-control" id="reviewText" rows="3" required></textarea>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- End Customer Ratings Section -->
+
+    {% block extra_js %}
+{{ block.super }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle add to cart with AJAX for home page
+        const addToCartForms = document.querySelectorAll('.add-to-cart-form');
+        
+        addToCartForms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const button = this.querySelector('button[type="submit"]');
+                
+                // Get CSRF token
+                const csrfToken = this.querySelector('[name=csrfmiddlewaretoken]').value;
+                
+                // Prepare form data
+                const formData = new FormData(this);
+                
+                // Send AJAX request
+                fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => {
+                            throw new Error(err.message || 'Error adding item to cart');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Show success message using Toastr
+                        toastr.success(data.message || 'Item added to cart!');
+                        
+                        // Update cart count in navbar
+                        const cartCount = document.getElementById('cart-count');
+                        if (cartCount) {
+                            cartCount.textContent = data.cart_items_count || '0';
+                        }
+                    } else {
+                        // Show error message
+                        toastr.error(data.message || 'Error adding item to cart');
+                        throw new Error(data.message || 'Error adding to cart');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    toastr.error(error.message || 'An error occurred. Please try again.');
+                });
+            });
+        });
+        
+        // Back to top button
+        const backToTop = document.querySelector('.back-to-top');
+        
+        if (backToTop) {
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTop.classList.add('active');
+                } else {
+                    backToTop.classList.remove('active');
+                }
+            });
+            
+            backToTop.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    });
+    
+    // Handle review form submission
+    document.addEventListener('DOMContentLoaded', function() {
+        const reviewForm = document.getElementById('reviewForm');
+        
+        if (reviewForm) {
+            reviewForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const formData = {
+                    name: document.getElementById('reviewerName').value,
+                    email: document.getElementById('reviewerEmail').value,
+                    rating: document.querySelector('input[name="rating"]:checked').value,
+                    category: document.getElementById('reviewCategory').value,
+                    review: document.getElementById('reviewText').value
+                };
+                
+                // Here you would typically send this data to your server
+                console.log('Form submitted:', formData);
+                
+                // Show success message
+                if (typeof toastr !== 'undefined') {
+                    toastr.success('Thank you for your review!');
+                } else {
+                    alert('Thank you for your review!');
+                }
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('reviewModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Reset form
+                reviewForm.reset();
+            });
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

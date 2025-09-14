@@ -1,0 +1,83 @@
+{% extends "shop/base_shop.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0 bg-white">
+                <div class="card-body p-5">
+                    {% block user_content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Remove cart icon from navbar on user pages */
+    .navbar .btn-outline-primary#cart-link {
+        display: none;
+    }
+    
+    /* Adjust navbar padding for user pages */
+    .navbar {
+        padding: 0.5rem 0;
+    }
+    
+    /* Adjust footer for user pages */
+    footer {
+        margin-top: 2rem;
+    }
+    
+    /* Hide social links and extra sections */
+    footer .social-links {
+        display: none;
+    }
+    
+    footer .col-lg-4:not(:first-child) {
+        display: none;
+    }
+    
+    footer .row:last-child {
+        margin-top: 2rem;
+    }
+    
+    footer .row:last-child .col-md-6 {
+        padding: 0 1rem;
+    }
+    
+    /* Ensure consistent styling with shop pages */
+    .card {
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        border-color: rgba(59, 130, 246, 0.15);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get navbar buttons
+    const loginBtn = document.querySelector('.navbar .btn-outline-primary');
+    const signupBtn = document.querySelector('.navbar .btn-primary');
+    
+    // Adjust buttons based on current page
+    if (window.location.pathname.includes('login')) {
+        if (signupBtn) signupBtn.style.display = 'none';
+    } else if (window.location.pathname.includes('register')) {
+        if (signupBtn) signupBtn.style.display = 'none';
+    } else if (window.location.pathname.includes('logout')) {
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (signupBtn) signupBtn.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}
